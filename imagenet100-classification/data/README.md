@@ -2,7 +2,7 @@
 
 Download the ten ZIP archives from the pinned CMC subset release (8.49 GB). Use of the images is subject to the ImageNet terms. [Dataset download](https://huggingface.co/datasets/asafaa/imagenet100-cmc/tree/6cc705b814f3a19af8e801d25bb55995ef0ce13e) · [CMC class list](https://github.com/HobbitLong/CMC/blob/master/imagenet100.txt) · [ImageNet terms](https://www.image-net.org/challenges/LSVRC/2012/2012-downloads.php)
 
-Run from `image-classification/`.
+Run from `imagenet100-classification/`.
 
 ```bash
 set -e

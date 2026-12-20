@@ -1,6 +1,6 @@
 # ResNet-18 baseline
 
-Install the [environment](../env/README.md) and prepare the [dataset](../data/README.md). Run training and scoring from `image-classification/`.
+Install the [environment](../env/README.md) and prepare the [dataset](../data/README.md). Run training and scoring from `imagenet100-classification/`.
 
 ```bash
 bash baseline/run.sh

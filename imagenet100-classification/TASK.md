@@ -1,4 +1,4 @@
-# Image Classification
+# imagenet100-classification
 
 ## 1. Task Description
 
