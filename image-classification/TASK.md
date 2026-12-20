@@ -16,7 +16,9 @@
 
 从随机初始化训练 torchvision ResNet-18。四组残差层分别含 2、2、2、2 个 BasicBlock，通道数依次为 64、128、256、512，全局平均池化后接 100 类线性层。短预算配方使用 96×96 随机裁剪、水平翻转、带标签平滑的交叉熵、Nesterov SGD 和余弦退火。训练与复现命令见 [baseline/README.md](baseline/README.md)。
 
-公开参考结果中，torchvision ResNet-18 在 **ImageNet-1K** 上的 Top-1 为 69.758%。该结果的数据集和训练预算均不同，不能作为本任务的得分。当前尚无本协议下实测的 ImageNet-100 基线分数，也未验证此配方最优。[ResNet 原论文](https://arxiv.org/abs/1512.03385) · [torchvision ResNet-18 结果](https://docs.pytorch.org/vision/0.24/models/generated/torchvision.models.resnet18.html)
+公开参考结果中，torchvision ResNet-18 在 **ImageNet-1K** 上的 Top-1 为 69.758%。该结果的数据集和训练预算均不同，不能作为本任务的得分。[ResNet 原论文](https://arxiv.org/abs/1512.03385) · [torchvision ResNet-18 结果](https://docs.pytorch.org/vision/0.24/models/generated/torchvision.models.resnet18.html)
+
+本仓库已在真实 ImageNet-100 上完成一次 CPU 端到端验证。ResNet-18 从零训练 590.38 秒、更新 1,016 步，测试集 Top-1 为 **16.12%（806/5,000）**。该次运行在第一个 epoch 内达到时间预算。指定的单卡 CUDA 配方仍待实测。[验证权重与复评命令](result/README.md) · [完整运行日志](https://github.com/Aiolus-X/FrontierAI-Bench/actions/runs/50659286920)
 
 ## 5. Expected Output
 
