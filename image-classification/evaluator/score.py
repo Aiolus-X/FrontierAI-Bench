@@ -42,41 +42,41 @@ def load_submission(path, classes):
 
 
 @torch.inference_mode()
-def evaluate(model, loader, device):
-    model = model.to(device).eval()
-    correct = 0
+def evaluate(model, loader):
+    model = model.cuda().eval()
+    correct = torch.zeros((), dtype=torch.int64, device="cuda")
     total = 0
     for images, labels in loader:
-        logits = model(images.to(device))
+        logits = model(images.cuda(non_blocking=True))
         if not torch.isfinite(logits).all():
             raise ValueError("Non-finite model output")
-        correct += (logits.argmax(1).cpu() == labels).sum().item()
+        correct += (logits.argmax(1) == labels.cuda(non_blocking=True)).sum()
         total += labels.numel()
     if not total:
         raise ValueError("Empty test set")
-    return {"accuracy": correct / total, "correct": correct, "total": total}
+    hits = correct.item()
+    return {"accuracy": hits / total, "correct": hits, "total": total}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--test-dir", type=Path, default=TASK / "data/prepared/test")
     parser.add_argument("--result-dir", type=Path, default=TASK / "result")
-    parser.add_argument(
-        "--device",
-        choices=["cpu", "cuda"],
-        default="cuda" if torch.cuda.is_available() else "cpu",
-    )
     parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--workers", type=int, default=2)
     args = parser.parse_args()
     if args.batch_size < 1 or not 0 <= args.workers < 8:
         parser.error("Use a positive batch size and 0–7 workers")
+    if not torch.cuda.is_available():
+        parser.error("Evaluation requires an NVIDIA GPU with CUDA support.")
     torch.set_num_threads(max(1, 8 - args.workers))
     classes = sorted(json.loads((TASK / "data/train_counts.json").read_text()))
     dataset = test_images(args.test_dir, classes)
     model = load_submission(args.result_dir / "model.pt", classes)
-    loader = DataLoader(dataset, batch_size=args.batch_size, num_workers=args.workers)
-    print(json.dumps(evaluate(model, loader, args.device)))
+    loader = DataLoader(
+        dataset, batch_size=args.batch_size, num_workers=args.workers, pin_memory=True
+    )
+    print(json.dumps(evaluate(model, loader)))
 
 
 if __name__ == "__main__":

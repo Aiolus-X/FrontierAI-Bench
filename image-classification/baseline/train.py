@@ -58,10 +58,7 @@ def learning_rate(progress, peak):
 
 
 def fit(args, budget, train, val):
-    device = torch.device(args.device)
-    cuda = device.type == "cuda"
-    if cuda and not torch.cuda.is_available():
-        raise RuntimeError("CUDA unavailable. Use --device cpu for a local smoke test.")
+    device = torch.device("cuda")
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
@@ -69,7 +66,7 @@ def fit(args, budget, train, val):
     options = {
         "batch_size": args.batch_size,
         "num_workers": args.workers,
-        "pin_memory": cuda,
+        "pin_memory": True,
     }
     train_loader = DataLoader(train, shuffle=True, **options)
     val_loader = DataLoader(val, shuffle=False, **options)
@@ -77,7 +74,7 @@ def fit(args, budget, train, val):
     optimizer = torch.optim.SGD(
         model.parameters(), lr=0.1, momentum=0.9, weight_decay=1e-4, nesterov=True
     )
-    scaler = torch.amp.GradScaler("cuda", enabled=cuda)
+    scaler = torch.amp.GradScaler("cuda")
     criterion = torch.nn.CrossEntropyLoss(label_smoothing=0.05)
     end = START + budget["timeout_seconds"] - 10  # leave time to sync and serialize
     planned_steps = len(train_loader) * args.epochs
@@ -119,7 +116,7 @@ def fit(args, budget, train, val):
             images = images.to(
                 device, memory_format=torch.channels_last, non_blocking=True
             )
-            with torch.autocast(device_type=device.type, enabled=cuda):
+            with torch.autocast("cuda", dtype=torch.float16):
                 loss = criterion(model(images), labels.to(device, non_blocking=True))
             scaler.scale(loss).backward()
             scaler.step(optimizer)
@@ -162,13 +159,14 @@ def main():
     parser.add_argument("--epochs", type=int, default=budget["training_epochs"])
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--batch-size", type=int, default=128)
-    parser.add_argument("--device", choices=["cpu", "cuda"], default="cuda")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     if not 1 <= args.epochs <= budget["training_epochs"]:
         parser.error(f"--epochs must be in [1, {budget['training_epochs']}]")
     if not 0 <= args.workers < budget["cpu"] or args.batch_size < 1:
         parser.error("Worker count exceeds CPU budget or batch size is invalid")
+    if not torch.cuda.is_available():
+        parser.error("Training requires an NVIDIA GPU with CUDA support.")
     counts = json.loads((TASK / "data/train_counts.json").read_text())
     train, val = training_data(args.data_dir, counts)
     fit(args, budget, train, val)

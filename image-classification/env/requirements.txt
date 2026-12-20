@@ -1,5 +1,6 @@
-# CPython 3.11 on Linux x86-64. Select the CUDA 12.8 or CPU wheel index in README.md.
-torch==2.9.1
-torchvision==0.24.1
+# Linux x86-64, Python 3.11, CUDA 12.8
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.9.1+cu128
+torchvision==0.24.1+cu128
 numpy==2.3.5
 Pillow==11.3.0

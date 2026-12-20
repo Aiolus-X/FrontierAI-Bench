@@ -29,12 +29,15 @@ def eval_transform():
 
 @torch.inference_mode()
 def predict(checkpoint, image):
+    if not torch.cuda.is_available():
+        raise RuntimeError("Inference requires an NVIDIA GPU with CUDA support.")
     bundle = torch.load(checkpoint, map_location="cpu", weights_only=True)
     model = build_model()
     model.load_state_dict(bundle["state_dict"], strict=True)
+    model = model.cuda().eval()
     with Image.open(image) as source:
         sample = eval_transform()(source.convert("RGB")).unsqueeze(0)
-    index = model.eval()(sample).argmax(1).item()
+    index = model(sample.cuda()).argmax(1).item()
     return {"class_index": index, "wnid": bundle["classes"][index]}
 
 
