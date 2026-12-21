@@ -1,0 +1,18 @@
+{
+  "training_commit": "84b55894d4c813e5f9fe045b70955e7b8b093847",
+  "gpu_model": "NVIDIA A800-SXM4-80GB",
+  "gpu_count": 1,
+  "concurrent_images": 1,
+  "python": "3.11.18",
+  "pytorch": "2.5.1+cu124",
+  "cuda_runtime": "12.4",
+  "environment_archive_sha256": "d43dbb2b9504bc8863efee2b81b2a7eff7337db2c60f9e47b28ea41c13cd3154",
+  "created_at_utc": "2026-12-21T10:24:33.251Z",
+  "completed_at_utc": "2026-12-21T11:18:08.120Z",
+  "job_wall_seconds": 3214.869,
+  "dev_wall_seconds": 773,
+  "test_wall_seconds": 2311,
+  "entry_wall_seconds": 3149.040647506714,
+  "dev_fit_seconds": 767.4581183083355,
+  "test_fit_seconds": 2302.7677805423737
+}

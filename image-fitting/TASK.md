@@ -16,6 +16,8 @@ The primary score is the arithmetic mean of the 12 per-image RGB PSNR values in 
 
 FINER uses four width-256 variable-periodic hidden layers and a linear RGB head (198,915 parameters). For comparison, the two-branch Split-Layer image-fitting experiment uses 201,477 parameters at width 182 (approximately 256/√2). [Split-Layer results](https://github.com/Aiolus-X/Split-Layer/blob/main/finer-split-image-fitting/log/results_mean.json) [FINER reference](https://github.com/liuzhen0212/FINER/tree/51a9254e371b1cbfacc408aee7a6d215d6fa0057) · [Training commands](baseline/README.md)
 
+The reference run reaches **41.5048 dB PSNR** and **0.980795 SSIM** on the 12-image test split. [Weights, scores and timing](result/README.md)
+
 ## 5. Expected Output
 
 Save one self-contained TorchScript decoder per image in `result/<split>/<id>.pt`. Its forward method maps float32 coordinates of shape [N, 2] in (row, column) order to RGB of shape [N, 3]. The first and last pixel centers map to −1 and +1 on each axis. Embed `fit.json` with `image_id`, `steps`, `fit_seconds`, `peak_memory_bytes` and `gpu_model`. The evaluator renders the checkpoints independently against the pinned original images.
