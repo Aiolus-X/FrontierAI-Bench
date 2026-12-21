@@ -1,0 +1,61 @@
+{
+  "task_id": "image-fitting",
+  "protocol": "natural-image-16-full-10000-v1",
+  "split": "dev",
+  "num_images": 4,
+  "mean": {
+    "psnr_db": 33.42570001457241,
+    "ssim": 0.9035589545965195,
+    "fit_seconds": 110.59602516889572,
+    "parameters": 209155.0,
+    "peak_memory_mib": 1605.52978515625
+  },
+  "total_fit_seconds": 442.3841006755829,
+  "max_peak_memory_mib": 1605.52978515625,
+  "images": [
+    {
+      "id": "00",
+      "method": "pe",
+      "psnr_db": 27.976249588683014,
+      "ssim": 0.8497728705406189,
+      "steps": 10000,
+      "parameters": 209155,
+      "gpu_model": "NVIDIA A800-SXM4-80GB",
+      "fit_seconds": 110.58920243009925,
+      "peak_memory_mib": 1605.52978515625
+    },
+    {
+      "id": "03",
+      "method": "pe",
+      "psnr_db": 33.823491986927536,
+      "ssim": 0.9156159162521362,
+      "steps": 10000,
+      "parameters": 209155,
+      "gpu_model": "NVIDIA A800-SXM4-80GB",
+      "fit_seconds": 110.54975555464625,
+      "peak_memory_mib": 1605.52978515625
+    },
+    {
+      "id": "04",
+      "method": "pe",
+      "psnr_db": 29.41244382160807,
+      "ssim": 0.8723319172859192,
+      "steps": 10000,
+      "parameters": 209155,
+      "gpu_model": "NVIDIA A800-SXM4-80GB",
+      "fit_seconds": 110.59072993323207,
+      "peak_memory_mib": 1605.52978515625
+    },
+    {
+      "id": "11",
+      "method": "pe",
+      "psnr_db": 42.49061466107105,
+      "ssim": 0.9765151143074036,
+      "steps": 10000,
+      "parameters": 209155,
+      "gpu_model": "NVIDIA A800-SXM4-80GB",
+      "fit_seconds": 110.65441275760531,
+      "peak_memory_mib": 1605.52978515625
+    }
+  ]
+}

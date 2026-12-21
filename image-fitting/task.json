@@ -110,8 +110,8 @@
         "pe"
       ],
       "parameters_per_image": 209155,
-      "score": null,
-      "report": null
+      "score": 31.831043955853115,
+      "report": "result/pe/all.json"
     }
   },
   "submission": {

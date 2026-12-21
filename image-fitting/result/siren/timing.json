@@ -9,5 +9,12 @@
   "training_commit": "9fac5dbb25923fcbd3ba22379268da7974583ed9",
   "gpu_count": 1,
   "pytorch": "2.5.1+cu124",
-  "cuda_runtime": "12.4"
+  "cuda_runtime": "12.4",
+  "shared_job_methods": [
+    "siren",
+    "pe"
+  ],
+  "shared_job_created_at_utc": "2026-12-21T12:22:30.440Z",
+  "shared_job_completed_at_utc": "2026-12-21T13:32:53.436Z",
+  "shared_job_wall_seconds": 4222.996
 }
