@@ -152,7 +152,7 @@ def fit(args, budget, train, val):
 
 
 def main():
-    budget = json.loads((TASK / "task.json").read_text())["resources"]
+    budget = json.loads((TASK / "source.json").read_text())
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=TASK / "data/prepared")
     parser.add_argument("--result-dir", type=Path, default=TASK / "result")
