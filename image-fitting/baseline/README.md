@@ -1,5 +1,7 @@
 # Image-fitting baselines
 
+[TASK.md](../TASK.md) is the agent-facing specification. [task.json](../task.json) defines the runner inputs, resource limits, scoring population and stored baseline scores.
+
 From `image-fitting/`, activate the [environment](../env/README.md) and prepare the [data](../data/README.md). Run a method on both splits and score the sixteen saved decoders.
 
 ```bash

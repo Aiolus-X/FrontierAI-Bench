@@ -79,18 +79,30 @@
   "baselines": {
     "finer": {
       "name": "FINER",
+      "train_args": [
+        "--method",
+        "finer"
+      ],
       "parameters_per_image": 198915,
       "score": 41.80838994169185,
       "report": "result/baseline/all.json"
     },
     "siren": {
       "name": "SIREN",
+      "train_args": [
+        "--method",
+        "siren"
+      ],
       "parameters_per_image": 198915,
       "score": null,
       "report": null
     },
     "pe": {
       "name": "PE-MLP",
+      "train_args": [
+        "--method",
+        "pe"
+      ],
       "parameters_per_image": 209155,
       "score": null,
       "report": null
