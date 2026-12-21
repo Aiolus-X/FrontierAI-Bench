@@ -73,6 +73,7 @@ def score_image(path, image_id, data_dir, split):
         "ssim": ssim(prediction, target),
         "steps": metadata["steps"],
         "parameters": parameters,
+        "gpu_model": metadata["gpu_model"],
         "fit_seconds": fit_seconds,
         "peak_memory_mib": peak_bytes / 2**20,
     }
@@ -105,6 +106,7 @@ def main():
                 "split": args.split,
                 "num_images": len(rows),
                 "mean": means,
+                "total_fit_seconds": sum(row["fit_seconds"] for row in rows),
                 "max_peak_memory_mib": max(row["peak_memory_mib"] for row in rows),
                 "images": rows,
             },

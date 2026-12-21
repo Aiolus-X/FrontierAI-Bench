@@ -51,6 +51,7 @@ def fit(image_id, args, destination):
         "image_id": image_id,
         "steps": args.steps,
         "seed": seed,
+        "gpu_model": torch.cuda.get_device_name(0),
         "peak_memory_bytes": torch.cuda.max_memory_allocated(),
         "fit_seconds": time.perf_counter() - start,
     }
