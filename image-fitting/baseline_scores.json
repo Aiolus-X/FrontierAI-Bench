@@ -1,0 +1,16 @@
+{
+  "task": "image-fitting",
+  "protocol": "natural-image-16-full-10000-v1",
+  "split": "all",
+  "num_images": 16,
+  "steps_per_image": 10000,
+  "metric": "mean.psnr_db",
+  "direction": "maximize",
+  "reference_policy": "best",
+  "baselines": {
+    "finer": {
+      "score": 41.80838994169185,
+      "report": "result/baseline/all.json"
+    }
+  }
+}

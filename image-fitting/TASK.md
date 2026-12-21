@@ -6,11 +6,13 @@ Fit one coordinate network from scratch to each RGB image. Its decoder maps norm
 
 ## 2. Dataset
 
-Natural-Image-16 contains 16 RGB images at 512 × 512 pixels. Use four images for development and twelve disjoint images for the official test. Freeze the architecture and fitting recipe before running the test split. [Data and split](data/README.md)
+Natural-Image-16 contains 16 RGB images at 512 × 512 pixels. Use four images for development and freeze the recipe before fitting the twelve remaining images. The official evaluation includes all sixteen images, including the four development images. [Data and split](data/README.md)
 
 ## 3. Evaluation Metrics
 
-The primary score is the arithmetic mean of the 12 per-image RGB PSNR values in dB. The evaluator also reports RGB SSIM, parameter count, fitting time and peak allocated GPU memory per image. The report includes the physical GPU model and total fitting time for each split. It clips predictions to [0, 1], uses unit peak intensity and floors MSE at 10⁻¹². SSIM uses an 11 × 11 Gaussian window (σ = 1.5), valid borders and equal RGB channel weights.
+The primary score is the arithmetic mean of all 16 per-image RGB PSNR values in dB. Each image contributes 1/16. The 4-image development and 12-image test-subset scores are diagnostics. The evaluator also reports RGB SSIM, parameter count, fitting time and peak allocated GPU memory per image. The report includes the physical GPU model and total fitting time for each split. It clips predictions to [0, 1], uses unit peak intensity and floors MSE at 10⁻¹². SSIM uses an 11 × 11 Gaussian window (σ = 1.5), valid borders and equal RGB channel weights.
+
+Use [baseline_scores.json](baseline_scores.json) for reference comparisons. An agent beats the reference when its official score strictly exceeds the highest stored baseline score.
 
 ## 4. Baselines
 

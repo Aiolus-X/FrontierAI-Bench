@@ -42,8 +42,8 @@ def score_image(path, image_id, data_dir, split):
         raise ValueError(f"Invalid fitting record for {image_id}")
     if not 1 <= metadata["steps"] <= BUDGET["training_steps_per_image"]:
         raise ValueError(f"Step budget exceeded for {image_id}")
-    if split == "test" and metadata["steps"] != BUDGET["training_steps_per_image"]:
-        raise ValueError(f"Incomplete test fit for {image_id}")
+    if split != "dev" and metadata["steps"] != BUDGET["training_steps_per_image"]:
+        raise ValueError(f"Expected 10000 steps for {image_id} in {split} evaluation")
     peak_bytes = metadata["peak_memory_bytes"]
     if type(peak_bytes) is not int or peak_bytes <= 0:
         raise ValueError(f"Invalid peak memory for {image_id}")
@@ -69,6 +69,7 @@ def score_image(path, image_id, data_dir, split):
     mse = (prediction.double() - target.double()).square().mean().item()
     return {
         "id": image_id,
+        **({"method": metadata["method"]} if "method" in metadata else {}),
         "psnr_db": -10 * math.log10(max(mse, 1e-12)),
         "ssim": ssim(prediction, target),
         "steps": metadata["steps"],
@@ -79,41 +80,79 @@ def score_image(path, image_id, data_dir, split):
     }
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=("dev", "test"), default="test")
-    parser.add_argument("--result-dir", type=Path, default=ROOT / "result")
-    parser.add_argument("--data-dir", type=Path, default=ROOT / "data/natural")
-    args = parser.parse_args()
-    ids = image_ids(args.split)
-    directory = args.result_dir / args.split
-    if {p.stem for p in directory.glob("*.pt")} != set(ids):
-        parser.error(f"Expected exactly {len(ids)} decoders in {directory}.")
-    if not torch.cuda.is_available():
-        parser.error("Scoring requires a CUDA GPU.")
-    torch.set_float32_matmul_precision("highest")
-    torch.backends.cudnn.allow_tf32 = False
-    rows = [
-        score_image(directory / f"{i}.pt", i, args.data_dir, args.split) for i in ids
-    ]
+def decoder_paths(result_dir, split):
+    paths = {}
+    for subset in ("dev", "test") if split == "all" else (split,):
+        directory = result_dir / subset
+        ids = image_ids(subset)
+        if {p.stem for p in directory.glob("*.pt")} != set(ids):
+            raise ValueError(f"Expected exactly {len(ids)} decoders in {directory}.")
+        if paths.keys() & set(ids):
+            raise ValueError("Overlapping image IDs in the dataset manifest")
+        paths.update((i, directory / f"{i}.pt") for i in ids)
+    return paths
+
+
+def summarize(rows, split):
+    if len({row["method"] for row in rows if "method" in row}) > 1:
+        raise ValueError("The result directory contains more than one baseline method.")
     means = {
         key: sum(row[key] for row in rows) / len(rows)
         for key in ("psnr_db", "ssim", "fit_seconds", "parameters", "peak_memory_mib")
     }
-    print(
-        json.dumps(
-            {
-                "split": args.split,
-                "num_images": len(rows),
-                "mean": means,
-                "total_fit_seconds": sum(row["fit_seconds"] for row in rows),
-                "max_peak_memory_mib": max(row["peak_memory_mib"] for row in rows),
-                "images": rows,
-            },
-            allow_nan=False,
-            indent=2,
-        )
+    return {
+        "split": split,
+        "num_images": len(rows),
+        "mean": means,
+        "total_fit_seconds": sum(row["fit_seconds"] for row in rows),
+        "max_peak_memory_mib": max(row["peak_memory_mib"] for row in rows),
+        "images": rows,
+    }
+
+
+def compare_baselines(psnr_db):
+    scores = json.loads((ROOT / "baseline_scores.json").read_text())["baselines"]
+    name = max(scores, key=lambda method: scores[method]["score"])
+    reference = scores[name]["score"]
+    return {
+        "reference_method": name,
+        "reference_psnr_db": reference,
+        "delta_db": psnr_db - reference,
+        "beats_reference": psnr_db > reference,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--split",
+        choices=("all", "dev", "test"),
+        default="all",
+        help="Official score on all 16 images, or a subset diagnostic.",
     )
+    parser.add_argument("--result-dir", type=Path, default=ROOT / "result")
+    parser.add_argument("--data-dir", type=Path, default=ROOT / "data/natural")
+    parser.add_argument(
+        "--compare-baselines",
+        action="store_true",
+        help="Compare the official score to the best stored reference.",
+    )
+    args = parser.parse_args()
+    if args.compare_baselines and args.split != "all":
+        parser.error("Baseline comparisons require --split all.")
+    try:
+        paths = decoder_paths(args.result_dir, args.split)
+    except ValueError as exc:
+        parser.error(str(exc))
+    if not torch.cuda.is_available():
+        parser.error("Scoring requires a CUDA GPU.")
+    torch.set_float32_matmul_precision("highest")
+    torch.backends.cudnn.allow_tf32 = False
+    rows = [score_image(paths[i], i, args.data_dir, args.split) for i in sorted(paths)]
+    report = summarize(rows, args.split)
+    if args.compare_baselines:
+        report["baseline_comparison"] = compare_baselines(report["mean"]["psnr_db"])
+    print(json.dumps(report, allow_nan=False, indent=2))
 
 
 if __name__ == "__main__":

@@ -1,14 +1,14 @@
 # Image-fitting baselines
 
-From `image-fitting/`, activate the [environment](../env/README.md) and prepare the [data](../data/README.md). Run a method on both splits and score the saved decoders:
+From `image-fitting/`, activate the [environment](../env/README.md) and prepare the [data](../data/README.md). Run a method on both splits and score the sixteen saved decoders.
 
 ```bash
 method=siren  # finer, siren, or pe
 out="result/runs/$method"
 for split in dev test; do
     bash baseline/run.sh --method "$method" --split "$split" --result-dir "$out"
-    python evaluator/score.py --split "$split" --result-dir "$out" > "$out/$split.json"
 done
+python evaluator/score.py --split all --result-dir "$out" --compare-baselines > "$out/all.json"
 ```
 
 | `--method` | Initial learning rate | Training target | Architecture |
@@ -17,7 +17,9 @@ done
 | `siren` | 0.0005 | RGB scaled to [−1, 1] | Sine activations, first and hidden ω = 30 |
 | `pe` | 0.001 | RGB in [0, 1] | Ten fixed frequency bands, raw coordinates, ReLU activations |
 
-Each fit starts from seed 42 + numeric image ID. Fused Adam uses all 262,144 pixels per update and exponentially decays the learning rate to one tenth over 10,000 steps. Training uses FP32 tensors with TF32 matrix multiplication enabled. All exported decoders return RGB in the same units; the independent evaluator uses full FP32 precision. [FINER recipe](https://github.com/liuzhen0212/FINER/blob/51a9254e371b1cbfacc408aee7a6d215d6fa0057/run_finer.sh) · [SIREN recipe](https://github.com/liuzhen0212/FINER/blob/51a9254e371b1cbfacc408aee7a6d215d6fa0057/run_siren.sh) · [PE-MLP recipe](https://github.com/liuzhen0212/FINER/blob/51a9254e371b1cbfacc408aee7a6d215d6fa0057/run_pemlp.sh)
+Each fit starts from seed 42 + numeric image ID. Fused Adam uses all 262,144 pixels per update and exponentially decays the learning rate to one tenth over 10,000 steps. Training uses FP32 tensors with TF32 matrix multiplication enabled. All exported decoders return RGB in the same units. The independent evaluator uses full FP32 precision. [FINER recipe](https://github.com/liuzhen0212/FINER/blob/51a9254e371b1cbfacc408aee7a6d215d6fa0057/run_finer.sh) · [SIREN recipe](https://github.com/liuzhen0212/FINER/blob/51a9254e371b1cbfacc408aee7a6d215d6fa0057/run_siren.sh) · [PE-MLP recipe](https://github.com/liuzhen0212/FINER/blob/51a9254e371b1cbfacc408aee7a6d215d6fa0057/run_pemlp.sh)
+
+Use `--split dev` or `--split test` on the evaluator for subset diagnostics. For `--split all`, it requires both directories and checks that all 16 models completed 10,000 steps. The optional comparison reads the [stored baseline scores](../baseline_scores.json).
 
 Without an explicit `--result-dir`, FINER writes to `result/<split>/`; SIREN and PE-MLP write to `result/runs/<method>/<split>/`. Pass the same output root to the evaluator.
 
