@@ -14,7 +14,7 @@ The primary score is the arithmetic mean of the 12 per-image RGB PSNR values in 
 
 ## 4. Baseline
 
-FINER uses four width-256 variable-periodic hidden layers and a linear RGB head (198,915 parameters). The 201,477-scalar ceiling matches the two-branch Split-Layer image-fitting experiment at width 182 (approximately 256/√2). The recorded 24.59436 FP32 bits/pixel at 512 × 512 gives the same count. [Split-Layer results](https://github.com/Aiolus-X/Split-Layer/blob/main/finer-split-image-fitting/log/results_mean.json) [FINER reference](https://github.com/liuzhen0212/FINER/tree/51a9254e371b1cbfacc408aee7a6d215d6fa0057) · [Training commands](baseline/README.md)
+FINER uses four width-256 variable-periodic hidden layers and a linear RGB head (198,915 parameters). For comparison, the two-branch Split-Layer image-fitting experiment uses 201,477 parameters at width 182 (approximately 256/√2). [Split-Layer results](https://github.com/Aiolus-X/Split-Layer/blob/main/finer-split-image-fitting/log/results_mean.json) [FINER reference](https://github.com/liuzhen0212/FINER/tree/51a9254e371b1cbfacc408aee7a6d215d6fa0057) · [Training commands](baseline/README.md)
 
 ## 5. Expected Output
 
@@ -23,7 +23,7 @@ Save one self-contained TorchScript decoder per image in `result/<split>/<id>.pt
 ## 6. Constraints
 
 - One A100 GPU and 10,000 optimizer updates per image.
-- At most 201,477 model scalars per image, including stored buffers, embeddings and latent codes.
+- At most 250,000 model scalars per image, including stored buffers, embeddings and latent codes.
 - Use one recipe across all images, without external training data, pretrained weights or cross-image warm starts. At evaluation the decoder receives coordinates only.
 
 [Resource specification](source.json) · [Environment setup](env/README.md)

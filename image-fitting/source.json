@@ -2,5 +2,5 @@
   "gpu": 1,
   "gpu_model": "NVIDIA A100",
   "training_steps_per_image": 10000,
-  "max_parameters_per_image": 201477
+  "max_parameters_per_image": 250000
 }
