@@ -50,6 +50,8 @@ class ImageFittingTests(unittest.TestCase):
         base = {"ssim": 1, "fit_seconds": 1, "parameters": 1, "peak_memory_mib": 1}
         rows = [dict(base, psnr_db=v) for v in [8] * 4 + [24] * 12]
         self.assertEqual(summarize(rows, "all")["mean"]["psnr_db"], 20)
+        with self.assertRaises(ValueError):
+            summarize([rows[0], {**rows[1], "method": "pe"}], "all")
 
     def test_compare_to_best_measured_baseline(self):
         entries = {

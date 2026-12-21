@@ -65,7 +65,13 @@
     "unit": "dB",
     "direction": "maximize",
     "reference_policy": "best",
-    "ties_are_wins": false
+    "ties_are_wins": false,
+    "secondary_report_keys": [
+      "mean.ssim",
+      "mean.parameters",
+      "total_fit_seconds",
+      "max_peak_memory_mib"
+    ]
   },
   "entrypoints": {
     "prepare": "baseline/data_prepare.py",
@@ -107,5 +113,11 @@
       "score": null,
       "report": null
     }
+  },
+  "submission": {
+    "result_dir": "result",
+    "format": "TorchScript",
+    "model_path": "{split}/{image_id}.pt",
+    "metadata_file": "fit.json"
   }
 }

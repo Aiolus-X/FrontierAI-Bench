@@ -103,8 +103,8 @@ def decoder_paths(result_dir, split):
 
 
 def summarize(rows, split):
-    if len({row["method"] for row in rows if "method" in row}) > 1:
-        raise ValueError("The result directory contains more than one baseline method.")
+    if len({row.get("method") for row in rows}) > 1:
+        raise ValueError("Use consistent method metadata across the submitted decoders.")
     means = {
         key: sum(row[key] for row in rows) / len(rows)
         for key in ("psnr_db", "ssim", "fit_seconds", "parameters", "peak_memory_mib")
