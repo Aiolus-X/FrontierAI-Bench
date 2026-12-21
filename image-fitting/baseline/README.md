@@ -1,14 +1,14 @@
-# Split-FINER
+# FINER baseline
 
-From `image-fitting/`, activate the [environment](../env/README.md) and download the [data](../data/README.md).
+From `image-fitting/`, activate the [environment](../env/README.md) and prepare the [data](../data/README.md).
 
 ```bash
 bash baseline/run.sh --split dev
-python evaluator/score.py --split dev
-bash baseline/run.sh --split all
-python evaluator/score.py --split all > result/score.json
+python evaluator/score.py --split dev > result/dev.json
+bash baseline/run.sh --split test
+python evaluator/score.py --split test > result/test.json
 ```
 
-Each image starts from a fresh seed (42 + numeric image ID). At each step, sample 4,096 pixel coordinates uniformly with replacement and minimize MSE on RGB rescaled to [−1, 1]. Use fused Adam for 10,000 steps with learning rate 0.0002 exponentially decayed to one tenth. The variable-periodic activation uses ω = 30 and detached amplitude scaling. Training uses FP32 tensors and enables TF32 matrix multiplication on A100. The evaluator renders the full coordinate grid with full FP32 precision.
+Fit a fresh FINER per image with seed 42 + numeric image ID. Each update uses all 262,144 pixels and minimizes MSE on RGB normalized to [−1, 1]. Use fused Adam and decay the learning rate exponentially from 0.0005 to one tenth over 10,000 steps. Each activation is sin(30 × (1 + |z|) × z), with the amplitude factor detached. Training uses FP32 tensors with TF32 matrix multiplication enabled. Scoring uses full FP32 precision.
 
-The split network has two affine projections per hidden layer and 397,059 parameters. The corresponding single-branch FINER has 198,915. Use `--result-dir` for separate experiments and `--steps` for shorter development runs.
+Fitting time covers the synchronized optimizer loop. Peak memory is the per-image maximum allocated by PyTorch from target and model allocation through the final step. Use `--result-dir` to keep separate runs and `--steps` for short development checks.

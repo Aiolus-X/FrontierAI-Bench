@@ -14,7 +14,7 @@ BUDGET = json.loads((ROOT / "source.json").read_text())
 
 
 def image_ids(split):
-    return MANIFEST["dev"] if split == "dev" else sorted(MANIFEST["sha256"])
+    return MANIFEST[split]
 
 
 def read_image(directory, image_id):

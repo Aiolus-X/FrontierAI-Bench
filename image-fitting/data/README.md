@@ -8,4 +8,4 @@ From `image-fitting/` run the data preparation command.
 python baseline/data_prepare.py
 ```
 
-Development IDs are the sorted result of `random.Random(42).sample(sorted(ids), 4)`: `00`, `03`, `04`, `11`. Official evaluation uses all 16 images in their original resolution.
+Development IDs are the sorted result of `random.Random(42).sample(sorted(ids), 4)`: `00`, `03`, `04`, `11`. The twelve test IDs are `01, 02, 05, 06, 07, 08, 09, 10, 12, 13, 14, 15`. Use the original resolution on both splits.

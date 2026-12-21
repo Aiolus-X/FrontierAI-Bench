@@ -34,7 +34,7 @@ def ssim(prediction, target):
 
 
 @torch.inference_mode()
-def score_image(path, image_id, data_dir):
+def score_image(path, image_id, data_dir, split):
     extra = {"fit.json": ""}
     decoder = torch.jit.load(str(path), map_location="cuda", _extra_files=extra).eval()
     metadata = json.loads(extra["fit.json"])
@@ -42,22 +42,21 @@ def score_image(path, image_id, data_dir):
         raise ValueError(f"Invalid fitting record for {image_id}")
     if not 1 <= metadata["steps"] <= BUDGET["training_steps_per_image"]:
         raise ValueError(f"Step budget exceeded for {image_id}")
+    if split == "test" and metadata["steps"] != BUDGET["training_steps_per_image"]:
+        raise ValueError(f"Incomplete test fit for {image_id}")
+    peak_bytes = metadata["peak_memory_bytes"]
+    if type(peak_bytes) is not int or peak_bytes <= 0:
+        raise ValueError(f"Invalid peak memory for {image_id}")
     fit_seconds = float(metadata["fit_seconds"])
     if not math.isfinite(fit_seconds) or fit_seconds <= 0:
         raise ValueError(f"Invalid fitting time for {image_id}")
-    count = sum(p.numel() for p in decoder.parameters()) + sum(
-        b.numel() for b in decoder.buffers()
-    )
+    parameters = sum(p.numel() for p in decoder.parameters())
+    count = parameters + sum(b.numel() for b in decoder.buffers())
     if count > BUDGET["max_parameters_per_image"]:
         raise ValueError(f"{image_id} stores {count} scalars, above the model budget")
     target = read_image(data_dir, image_id).cuda()
     grid = coordinates(*target.shape[:2], target.device)
-    start = torch.cuda.Event(enable_timing=True)
-    end = torch.cuda.Event(enable_timing=True)
-    start.record()
     output = torch.cat([decoder(batch) for batch in grid.split(16384)])
-    end.record()
-    end.synchronize()
     if (
         output.shape != (len(grid), 3)
         or not output.is_floating_point()
@@ -73,16 +72,15 @@ def score_image(path, image_id, data_dir):
         "psnr_db": -10 * math.log10(max(mse, 1e-12)),
         "ssim": ssim(prediction, target),
         "steps": metadata["steps"],
-        "model_scalars": count,
+        "parameters": parameters,
         "fit_seconds": fit_seconds,
-        "decode_mpix_s": len(grid) / (1000 * start.elapsed_time(end)),
-        "file_kib": path.stat().st_size / 1024,
+        "peak_memory_mib": peak_bytes / 2**20,
     }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=("dev", "all"), default="all")
+    parser.add_argument("--split", choices=("dev", "test"), default="test")
     parser.add_argument("--result-dir", type=Path, default=ROOT / "result")
     parser.add_argument("--data-dir", type=Path, default=ROOT / "data/natural")
     args = parser.parse_args()
@@ -94,10 +92,12 @@ def main():
         parser.error("Scoring requires a CUDA GPU.")
     torch.set_float32_matmul_precision("highest")
     torch.backends.cudnn.allow_tf32 = False
-    rows = [score_image(directory / f"{i}.pt", i, args.data_dir) for i in ids]
+    rows = [
+        score_image(directory / f"{i}.pt", i, args.data_dir, args.split) for i in ids
+    ]
     means = {
         key: sum(row[key] for row in rows) / len(rows)
-        for key in ("psnr_db", "ssim", "fit_seconds", "decode_mpix_s", "file_kib")
+        for key in ("psnr_db", "ssim", "fit_seconds", "parameters", "peak_memory_mib")
     }
     print(
         json.dumps(
@@ -105,6 +105,7 @@ def main():
                 "split": args.split,
                 "num_images": len(rows),
                 "mean": means,
+                "max_peak_memory_mib": max(row["peak_memory_mib"] for row in rows),
                 "images": rows,
             },
             allow_nan=False,
