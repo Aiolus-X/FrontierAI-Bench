@@ -7,6 +7,8 @@ FINER, seed 42 + image ID, 10,000 full-image Adam updates per image. The run use
 | dev | 4 | 42.7190 | 0.980921 | 198,915 | 191.86 | 767.46 | 3611.41 |
 | test | 12 | 41.5048 | 0.980795 | 198,915 | 191.90 | 2302.77 | 3611.41 |
 
+![Reconstructions from all 12 test decoders, labeled with image ID and PSNR in dB](test-reconstructions.png)
+
 End-to-end job time was 3214.87 s from submission to completion. Per-image fitting time covers the optimizer loop. [Development measurements](baseline/dev.json) · [Test measurements](baseline/test.json) · [Wall times](baseline/timing.json)
 
 To rescore the saved decoders, run the following command from the task directory after preparing the images.
