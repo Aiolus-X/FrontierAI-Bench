@@ -1,6 +1,6 @@
 # Natural-Image-16
 
-Use the 16 original `00.png`–`15.png` files in FINER's DIV2K `test_data` directory. Each is 512 × 512 RGB. The manifest pins the upstream revision and individual PNG checksums. [Download](https://github.com/liuzhen0212/FINER/tree/51a9254e371b1cbfacc408aee7a6d215d6fa0057/data/div2k/test_data) · [Manifest](manifest.json)
+Use the 16 original `00.png`–`15.png` files in FINER's DIV2K `test_data` directory. Each is 512 × 512 RGB. The manifest pins the upstream revision and individual PNG checksums. [Download](https://github.com/liuzhen0212/FINER/tree/51a9254e371b1cbfacc408aee7a6d215d6fa0057/data/div2k/test_data) · [File checksums](manifest.json) · [Split IDs](../task.json)
 
 From `image-fitting/` run the data preparation command.
 

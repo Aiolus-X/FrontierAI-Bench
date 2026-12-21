@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "id": "imagenet100-classification",
+  "name": "ImageNet-100 Classification",
+  "domain": "Image Classification",
+  "prompt": "TASK.md",
+  "protocol": "imagenet100-cmc-top1-v1",
+  "resources": {
+    "gpu": 1,
+    "gpu_memory_gb": 16,
+    "cpu": 8,
+    "memory_gb": 32,
+    "disk_gb": 20,
+    "timeout_seconds": 600,
+    "training_epochs": 10
+  },
+  "dataset": {
+    "name": "ImageNet-100 (CMC)",
+    "manifest": "data/train_counts.json",
+    "splits": {
+      "train": {
+        "images": 121689,
+        "directory": "data/prepared/train"
+      },
+      "val": {
+        "images": 5000,
+        "directory": "data/prepared/val"
+      },
+      "test": {
+        "images": 5000,
+        "directory": "data/prepared/test"
+      }
+    },
+    "training": {
+      "splits": [
+        "train"
+      ],
+      "unit": "one classifier for all images",
+      "targets": "WordNet class labels"
+    },
+    "development": [
+      "val"
+    ],
+    "scoring": [
+      "test"
+    ]
+  },
+  "evaluation": {
+    "official_split": "test",
+    "num_images": 5000,
+    "report_key": "accuracy",
+    "metric": "top1_accuracy",
+    "unit": "fraction",
+    "direction": "maximize",
+    "reference_policy": "best",
+    "ties_are_wins": false
+  },
+  "entrypoints": {
+    "prepare": "baseline/data_prepare.py",
+    "train": "baseline/run.sh",
+    "score": "evaluator/score.py"
+  },
+  "environment": {
+    "requirements": "env/requirements.txt"
+  },
+  "baselines": {
+    "resnet18": {
+      "name": "ResNet-18",
+      "score": null,
+      "report": null
+    }
+  }
+}

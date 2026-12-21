@@ -35,4 +35,4 @@ Train a ResNet-18 with a 100-class output layer from random initialization using
 - Use one 16 GB GPU, up to 8 CPU cores, 32 GB RAM and 20 GB of writable disk.
 - Stop after 10 epochs or 600 seconds, whichever comes first. Training, validation and checkpoint writing share the time budget.
 
-[Resource specification](source.json) · [Environment setup](env/README.md)
+[Task specification](task.json) · [Environment setup](env/README.md)

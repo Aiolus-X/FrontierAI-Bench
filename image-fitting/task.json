@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "id": "image-fitting",
+  "name": "Image Fitting",
+  "domain": "Neural Fields",
+  "prompt": "TASK.md",
+  "protocol": "natural-image-16-full-10000-v1",
+  "resources": {
+    "gpu": 1,
+    "gpu_model": "NVIDIA A100",
+    "training_steps_per_image": 10000,
+    "max_parameters_per_image": 250000
+  },
+  "dataset": {
+    "name": "Natural-Image-16",
+    "manifest": "data/manifest.json",
+    "split_seed": 42,
+    "splits": {
+      "dev": {
+        "image_ids": [
+          "00",
+          "03",
+          "04",
+          "11"
+        ]
+      },
+      "test": {
+        "image_ids": [
+          "01",
+          "02",
+          "05",
+          "06",
+          "07",
+          "08",
+          "09",
+          "10",
+          "12",
+          "13",
+          "14",
+          "15"
+        ]
+      }
+    },
+    "training": {
+      "splits": [
+        "dev",
+        "test"
+      ],
+      "unit": "independent model per image",
+      "targets": "all native-resolution RGB pixels in the current image"
+    },
+    "development": [
+      "dev"
+    ],
+    "scoring": [
+      "dev",
+      "test"
+    ]
+  },
+  "evaluation": {
+    "official_split": "all",
+    "num_images": 16,
+    "report_key": "mean.psnr_db",
+    "metric": "mean_per_image_psnr",
+    "unit": "dB",
+    "direction": "maximize",
+    "reference_policy": "best",
+    "ties_are_wins": false
+  },
+  "entrypoints": {
+    "prepare": "baseline/data_prepare.py",
+    "train": "baseline/run.sh",
+    "score": "evaluator/score.py"
+  },
+  "environment": {
+    "requirements": "env/requirements.txt",
+    "conda": "env/environment.yml"
+  },
+  "baselines": {
+    "finer": {
+      "name": "FINER",
+      "parameters_per_image": 198915,
+      "score": 41.80838994169185,
+      "report": "result/baseline/all.json"
+    },
+    "siren": {
+      "name": "SIREN",
+      "parameters_per_image": 198915,
+      "score": null,
+      "report": null
+    },
+    "pe": {
+      "name": "PE-MLP",
+      "parameters_per_image": 209155,
+      "score": null,
+      "report": null
+    }
+  }
+}

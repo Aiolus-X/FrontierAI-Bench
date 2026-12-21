@@ -10,7 +10,7 @@ import torch
 from torch.nn import functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "data"))
-from natural16 import BUDGET, ROOT, coordinates, image_ids, read_image
+from natural16 import BUDGET, ROOT, TASK, coordinates, image_ids, read_image
 
 
 def ssim(prediction, target):
@@ -111,7 +111,9 @@ def summarize(rows, split):
 
 
 def compare_baselines(psnr_db):
-    scores = json.loads((ROOT / "baseline_scores.json").read_text())["baselines"]
+    scores = {k: v for k, v in TASK["baselines"].items() if v["score"] is not None}
+    if not scores:
+        raise ValueError("No measured baselines in task.json")
     name = max(scores, key=lambda method: scores[method]["score"])
     reference = scores[name]["score"]
     return {

@@ -1,27 +1,6 @@
 {
   "name": "Natural-Image-16",
   "base_url": "https://raw.githubusercontent.com/liuzhen0212/FINER/51a9254e371b1cbfacc408aee7a6d215d6fa0057/data/div2k/test_data",
-  "split_seed": 42,
-  "dev": [
-    "00",
-    "03",
-    "04",
-    "11"
-  ],
-  "test": [
-    "01",
-    "02",
-    "05",
-    "06",
-    "07",
-    "08",
-    "09",
-    "10",
-    "12",
-    "13",
-    "14",
-    "15"
-  ],
   "sha256": {
     "00": "afab0bbfc40d232542798f8da7fffb195c622618112a3c132ba91de7d533e66a",
     "01": "31c2fc99ef1cbaf800e2bf2437c3669fb71fe4d5723b24d4c6b0d2b83958b7e2",

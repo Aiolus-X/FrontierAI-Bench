@@ -1,6 +1,6 @@
 # Reference results
 
-The official score is the mean of 16 per-image PSNR values. Reference scores for automated comparisons are in [baseline_scores.json](../baseline_scores.json).
+The official score is the mean of 16 per-image PSNR values. Reference scores for automated comparisons are in [task.json](../task.json).
 
 ## FINER
 

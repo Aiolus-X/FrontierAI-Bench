@@ -10,11 +10,12 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / "data/manifest.json").read_text())
-BUDGET = json.loads((ROOT / "source.json").read_text())
+TASK = json.loads((ROOT / "task.json").read_text())
+BUDGET = TASK["resources"]
 
 
 def image_ids(split):
-    return MANIFEST[split]
+    return TASK["dataset"]["splits"][split]["image_ids"]
 
 
 def read_image(directory, image_id):
