@@ -8,7 +8,7 @@ Each method fit 16 independent decoders from scratch for 10,000 full-image updat
 | SIREN | [39.7523](siren/all.json) | 0.973952 | 198,915 | 143.37 | 2587.41 | [dev](siren/dev) · [test](siren/test) · [timing](siren/timing.json) |
 | PE-MLP | [31.8310](pe/all.json) | 0.888318 | 209,155 | 110.61 | 1605.53 | [dev](pe/dev) · [test](pe/test) · [timing](pe/timing.json) |
 
-The source of reference scores for automation is [task.json](../task.json). For any set of valid official runs evaluated against the same references, the win rate is 100 times the fraction for which `baseline_comparison.beats_reference` is true. Ties count as zero wins.
+The source of reference scores for automation is [task.json](../task.json). For any set of valid official runs evaluated against the same references, the win rate is 100 times the fraction for which `baseline_comparison.beats_reference` is true. Ties count as zero wins. The [SIREN report](siren/all.json) includes a complete example of the comparison output.
 
 To rescore a published baseline, prepare the [images](../data/README.md), then use its result directory.
 

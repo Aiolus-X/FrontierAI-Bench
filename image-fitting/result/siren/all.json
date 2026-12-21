@@ -189,5 +189,11 @@
       "fit_seconds": 143.3204223960638,
       "peak_memory_mib": 2587.412109375
     }
-  ]
+  ],
+  "baseline_comparison": {
+    "reference_method": "finer",
+    "reference_psnr_db": 41.80838994169185,
+    "delta_db": -2.056117501791448,
+    "beats_reference": false
+  }
 }
