@@ -1,15 +1,25 @@
-# FINER baseline
+# Image-fitting baselines
 
-From `image-fitting/`, activate the [environment](../env/README.md) and prepare the [data](../data/README.md).
+From `image-fitting/`, activate the [environment](../env/README.md) and prepare the [data](../data/README.md). Run a method on both splits and score the saved decoders:
 
 ```bash
-bash baseline/run.sh --split dev
-python evaluator/score.py --split dev > result/dev.json
-bash baseline/run.sh --split test
-python evaluator/score.py --split test > result/test.json
+method=siren  # finer, siren, or pe
+out="result/runs/$method"
+for split in dev test; do
+    bash baseline/run.sh --method "$method" --split "$split" --result-dir "$out"
+    python evaluator/score.py --split "$split" --result-dir "$out" > "$out/$split.json"
+done
 ```
 
-Fit a fresh FINER per image with seed 42 + numeric image ID. Each update uses all 262,144 pixels and minimizes MSE on RGB normalized to [−1, 1]. Use fused Adam and decay the learning rate exponentially from 0.0005 to one tenth over 10,000 steps. Each activation is sin(30 × (1 + |z|) × z), with the amplitude factor detached. Training uses FP32 tensors with TF32 matrix multiplication enabled. Scoring uses full FP32 precision.
+| `--method` | Initial learning rate | Training target | Architecture |
+| --- | ---: | --- | --- |
+| `finer` (default) | 0.0005 | RGB scaled to [−1, 1] | FINER, ω = 30, detached amplitude factor |
+| `siren` | 0.0005 | RGB scaled to [−1, 1] | Sine activations, first and hidden ω = 30 |
+| `pe` | 0.001 | RGB in [0, 1] | Ten fixed frequency bands, raw coordinates, ReLU activations |
+
+Each fit starts from seed 42 + numeric image ID. Fused Adam uses all 262,144 pixels per update and exponentially decays the learning rate to one tenth over 10,000 steps. Training uses FP32 tensors with TF32 matrix multiplication enabled. All exported decoders return RGB in the same units; the independent evaluator uses full FP32 precision. [FINER recipe](https://github.com/liuzhen0212/FINER/blob/51a9254e371b1cbfacc408aee7a6d215d6fa0057/run_finer.sh) · [SIREN recipe](https://github.com/liuzhen0212/FINER/blob/51a9254e371b1cbfacc408aee7a6d215d6fa0057/run_siren.sh) · [PE-MLP recipe](https://github.com/liuzhen0212/FINER/blob/51a9254e371b1cbfacc408aee7a6d215d6fa0057/run_pemlp.sh)
+
+Without an explicit `--result-dir`, FINER writes to `result/<split>/`; SIREN and PE-MLP write to `result/runs/<method>/<split>/`. Pass the same output root to the evaluator.
 
 Fitting time covers the synchronized optimizer loop. Peak memory is the per-image maximum allocated by PyTorch from target and model allocation through the final step. Use `--result-dir` to keep separate runs and `--steps` for short development checks.
 

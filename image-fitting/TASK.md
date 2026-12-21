@@ -12,11 +12,19 @@ Natural-Image-16 contains 16 RGB images at 512 × 512 pixels. Use four images fo
 
 The primary score is the arithmetic mean of the 12 per-image RGB PSNR values in dB. The evaluator also reports RGB SSIM, parameter count, fitting time and peak allocated GPU memory per image. The report includes the physical GPU model and total fitting time for each split. It clips predictions to [0, 1], uses unit peak intensity and floors MSE at 10⁻¹². SSIM uses an 11 × 11 Gaussian window (σ = 1.5), valid borders and equal RGB channel weights.
 
-## 4. Baseline
+## 4. Baselines
 
-FINER uses four width-256 variable-periodic hidden layers and a linear RGB head (198,915 parameters). For comparison, the two-branch Split-Layer image-fitting experiment uses 201,477 parameters at width 182 (approximately 256/√2). [Split-Layer results](https://github.com/Aiolus-X/Split-Layer/blob/main/finer-split-image-fitting/log/results_mean.json) [FINER reference](https://github.com/liuzhen0212/FINER/tree/51a9254e371b1cbfacc408aee7a6d215d6fa0057) · [Training commands](baseline/README.md)
+All three methods fit one network per image with four width-256 hidden layers and a linear RGB head. They differ in how they represent spatial detail.
 
-The reference run reaches **41.5048 dB PSNR** and **0.980795 SSIM** on the 12-image test split. [Weights, scores and timing](result/README.md)
+| Method | Coordinate representation | Trainable parameters per image |
+| --- | --- | ---: |
+| FINER | Variable-periodic hidden activations, `sin(30 × (1 + abs(z)) × z)`. The frequency changes with the affine response `z`. | 198,915 |
+| SIREN | Raw coordinates pass through sine hidden layers, `sin(30 × z)`. The first layer and subsequent layers use different weight initialization scales to keep the periodic signal trainable. | 198,915 |
+| PE-MLP | Concatenate the two coordinates with sine and cosine features at ten frequencies (1 through 512, doubling each time). A ReLU MLP maps the 42 input features to RGB. | 209,155 |
+
+The FINER repository supplies the model definitions and method-specific learning rates. This task fixes the data split, seed policy and step budget across methods. [Pinned reference implementation](https://github.com/liuzhen0212/FINER/blob/51a9254e371b1cbfacc408aee7a6d215d6fa0057/models.py) · [Training and scoring commands](baseline/README.md) · [Reference results and checkpoints](result/README.md)
+
+For context, the width-182 two-branch Split-Layer image-fitting model uses 201,477 parameters. [Split-Layer results](https://github.com/Aiolus-X/Split-Layer/blob/main/finer-split-image-fitting/log/results_mean.json)
 
 ## 5. Expected Output
 
