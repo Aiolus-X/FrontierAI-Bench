@@ -14,3 +14,5 @@ Fit a fresh FINER per image with seed 42 + numeric image ID. Each update uses al
 Fitting time covers the synchronized optimizer loop. Peak memory is the per-image maximum allocated by PyTorch from target and model allocation through the final step. Use `--result-dir` to keep separate runs and `--steps` for short development checks.
 
 Use `--jobs 4` to fit four images concurrently on the same GPU. Each fit runs in its own process with a separate model, optimizer, seed and memory counter. The trainer saves split wall time and aggregate image-steps/s in `result/<split>/timing.json`. Per-image fit times overlap during concurrent runs.
+
+The single-GPU reference uses `--jobs 1`, the fastest of the three measured settings on A800. [Concurrency comparison](../result/README.md#single-gpu-concurrency)

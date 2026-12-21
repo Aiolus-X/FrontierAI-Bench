@@ -1,0 +1,72 @@
+{
+  "split": "dev",
+  "image_ids": [
+    "00",
+    "03",
+    "04",
+    "11"
+  ],
+  "steps_per_image": 1000,
+  "gpu_count": 1,
+  "training_commit": "2ff7ba9c8232b0df28f55aab4bf5599bbc137f47",
+  "runs": [
+    {
+      "jobs": 1,
+      "split_wall_seconds": 77.89099729433656,
+      "image_steps_per_second": 51.35381673038149,
+      "mean_psnr_db": 35.79144617984544,
+      "mean_ssim": 0.946170836687088,
+      "mean_gpu_utilization_pct": 95.7125,
+      "peak_device_memory_mib": 4144.0,
+      "gpu_samples": 80,
+      "gpu_model": "NVIDIA A800-SXM4-80GB",
+      "speedup_vs_serial": 1.0
+    },
+    {
+      "jobs": 2,
+      "split_wall_seconds": 89.939288739115,
+      "image_steps_per_second": 44.47444555185127,
+      "mean_psnr_db": 35.79144617984544,
+      "mean_ssim": 0.946170836687088,
+      "mean_gpu_utilization_pct": 95.6304347826087,
+      "peak_device_memory_mib": 8286.0,
+      "gpu_samples": 92,
+      "gpu_model": "NVIDIA A800-SXM4-80GB",
+      "speedup_vs_serial": 0.8660397295365915
+    },
+    {
+      "jobs": 4,
+      "split_wall_seconds": 90.37359009683132,
+      "image_steps_per_second": 44.26071815575962,
+      "mean_psnr_db": 35.79144617984544,
+      "mean_ssim": 0.946170836687088,
+      "mean_gpu_utilization_pct": 94.6086956521739,
+      "peak_device_memory_mib": 16568.0,
+      "gpu_samples": 92,
+      "gpu_model": "NVIDIA A800-SXM4-80GB",
+      "speedup_vs_serial": 0.8618778695289163
+    }
+  ],
+  "sample_interval_seconds": 1,
+  "serial_reference_steady_state": {
+    "gpu_samples": 15,
+    "gpu_utilization_pct": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "device_memory_mib": 4144
+  }
+}

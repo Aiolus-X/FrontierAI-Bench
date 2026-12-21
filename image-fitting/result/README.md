@@ -14,3 +14,15 @@ To rescore the saved decoders, run the following command from the task directory
 ```bash
 python evaluator/score.py --split test --result-dir result/baseline
 ```
+
+## Single-GPU concurrency
+
+Four development images, 1,000 steps each, on one A800-SXM4-80GB. Wall time includes worker startup. Device memory is the board-wide peak sampled by `nvidia-smi` at 1 Hz.
+
+| Concurrent fits | Wall time (s) | Image-steps/s | Peak device memory (MiB) |
+| ---: | ---: | ---: | ---: |
+| 1 | 77.89 | 51.35 | 4,144 |
+| 2 | 89.94 | 44.47 | 8,286 |
+| 4 | 90.37 | 44.26 | 16,568 |
+
+One fit at a time had the highest throughput. All three modes produced the same mean PSNR and SSIM at 1,000 steps. [Measurements](baseline/parallelism.json)
