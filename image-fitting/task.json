@@ -94,8 +94,8 @@
         "siren"
       ],
       "parameters_per_image": 198915,
-      "score": null,
-      "report": null
+      "score": 39.7522724399004,
+      "report": "result/siren/all.json"
     },
     "pe": {
       "name": "PE-MLP",

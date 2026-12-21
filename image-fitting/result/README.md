@@ -1,30 +1,29 @@
-# Reference results
+# Image-fitting reference results
 
-The official score is the mean of 16 per-image PSNR values. The evaluator reads the stored references from [task.json](../task.json) when invoked with `--compare-baselines`. For a set of valid official runs, the percentage that beat the reference is 100 times the fraction with `baseline_comparison.beats_reference` set to true. Use the same task and reference version across comparisons.
+Each method fit 16 independent decoders from scratch for 10,000 full-image updates per image on one NVIDIA A800-SXM4-80GB. The official score gives each of the 16 images equal weight.
 
-## FINER
+| Method | Official PSNR (dB) | Mean SSIM | Parameters/image | Mean fit time (s/image) | Peak allocated GPU memory (MiB) | Weights and timing |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| FINER | [41.8084](baseline/all.json) | 0.980827 | 198,915 | 191.89 | 3611.41 | [dev](baseline/dev) · [test](baseline/test) · [timing](baseline/timing.json) |
+| SIREN | [39.7523](siren/all.json) | 0.973952 | 198,915 | 143.37 | 2587.41 | [dev](siren/dev) · [test](siren/test) · [timing](siren/timing.json) |
 
-FINER, seed 42 + image ID, 10,000 full-image Adam updates per image. The run used one NVIDIA A800-SXM4-80GB, Python 3.11 and PyTorch 2.5.1+cu124. [Training code](https://github.com/Aiolus-X/FrontierAI-Bench/tree/84b55894d4c813e5f9fe045b70955e7b8b093847/image-fitting)
+The source of reference scores for automation is [task.json](../task.json). For any set of valid official runs evaluated against the same references, the win rate is 100 times the fraction for which `baseline_comparison.beats_reference` is true. Ties count as zero wins.
 
-| Subset | Images | Mean PSNR (dB) | Mean SSIM | Parameters/image | Fit time (s/image) | Total fit time (s) | Peak allocated memory (MiB) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **all (official)** | **16** | **41.8084** | **0.980827** | 198,915 | 191.89 | 3070.23 | 3611.41 |
-| dev | 4 | 42.7190 | 0.980921 | 198,915 | 191.86 | 767.46 | 3611.41 |
-| test | 12 | 41.5048 | 0.980795 | 198,915 | 191.90 | 2302.77 | 3611.41 |
-
-![Reconstructions from all 12 test decoders, labeled with image ID and PSNR in dB](test-reconstructions.png)
-
-End-to-end job time was 3214.87 s from submission to completion. Per-image fitting time covers the optimizer loop. [Official 16-image report](baseline/all.json) · [Development measurements](baseline/dev.json) · [Test measurements](baseline/test.json) · [Wall times](baseline/timing.json)
-
-To rescore the saved decoders, run the following command from the task directory after preparing the images.
+To rescore a published baseline, prepare the [images](../data/README.md), then use its result directory.
 
 ```bash
-python evaluator/score.py --split all --result-dir result/baseline --compare-baselines
+python evaluator/score.py --split all --result-dir result/baseline --compare-baselines  # FINER
+python evaluator/score.py --split all --result-dir result/siren --compare-baselines
+python evaluator/score.py --split all --result-dir result/pe --compare-baselines
 ```
+
+The 4-image development and 12-image test-subset reports are available as `dev.json` and `test.json` alongside each official report. Fitting time measures the synchronized optimizer loop. The timing files also record wall time. FINER used [this training revision](https://github.com/Aiolus-X/FrontierAI-Bench/tree/84b55894d4c813e5f9fe045b70955e7b8b093847/image-fitting). SIREN and PE-MLP used [this training revision](https://github.com/Aiolus-X/FrontierAI-Bench/tree/9fac5dbb25923fcbd3ba22379268da7974583ed9/image-fitting).
+
+[FINER test-subset reconstructions](test-reconstructions.png)
 
 ## Single-GPU concurrency
 
-Four development images, 1,000 steps each, on one A800-SXM4-80GB. Wall time includes worker startup. Device memory is the board-wide peak sampled by `nvidia-smi` at 1 Hz.
+FINER on four development images, 1,000 steps each, on one A800-SXM4-80GB. Wall time includes worker startup. Device memory is the board-wide peak sampled by `nvidia-smi` at 1 Hz.
 
 | Concurrent fits | Wall time (s) | Image-steps/s | Peak device memory (MiB) |
 | ---: | ---: | ---: | ---: |

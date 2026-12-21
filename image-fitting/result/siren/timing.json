@@ -1,0 +1,13 @@
+{
+  "method": "siren",
+  "gpu_model": "NVIDIA A800-SXM4-80GB",
+  "concurrent_images": 1,
+  "dev_training_wall_seconds": 574.3717730268836,
+  "test_training_wall_seconds": 1721.5940227359533,
+  "method_wall_seconds": 2313.9369175434113,
+  "total_fit_seconds": 2293.9169829152524,
+  "training_commit": "9fac5dbb25923fcbd3ba22379268da7974583ed9",
+  "gpu_count": 1,
+  "pytorch": "2.5.1+cu124",
+  "cuda_runtime": "12.4"
+}
