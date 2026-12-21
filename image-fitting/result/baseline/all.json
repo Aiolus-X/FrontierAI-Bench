@@ -1,4 +1,6 @@
 {
+  "task_id": "image-fitting",
+  "protocol": "natural-image-16-full-10000-v1",
   "split": "all",
   "num_images": 16,
   "mean": {

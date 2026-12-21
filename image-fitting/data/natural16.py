@@ -9,8 +9,8 @@ import torch
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = json.loads((ROOT / "data/manifest.json").read_text())
 TASK = json.loads((ROOT / "task.json").read_text())
+MANIFEST = json.loads((ROOT / TASK["dataset"]["manifest"]).read_text())
 BUDGET = TASK["resources"]
 
 

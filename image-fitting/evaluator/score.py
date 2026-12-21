@@ -10,7 +10,7 @@ import torch
 from torch.nn import functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "data"))
-from natural16 import BUDGET, ROOT, TASK, coordinates, image_ids, read_image
+from natural16 import BUDGET, MANIFEST, ROOT, TASK, coordinates, image_ids, read_image
 
 
 def ssim(prediction, target):
@@ -82,7 +82,9 @@ def score_image(path, image_id, data_dir, split):
 
 def decoder_paths(result_dir, split):
     paths = {}
-    for subset in ("dev", "test") if split == "all" else (split,):
+    official = split == TASK["evaluation"]["official_split"]
+    subsets = TASK["dataset"]["scoring"] if official else [split]
+    for subset in subsets:
         directory = result_dir / subset
         ids = image_ids(subset)
         if {p.stem for p in directory.glob("*.pt")} != set(ids):
@@ -90,6 +92,13 @@ def decoder_paths(result_dir, split):
         if paths.keys() & set(ids):
             raise ValueError("Overlapping image IDs in the dataset manifest")
         paths.update((i, directory / f"{i}.pt") for i in ids)
+    if official and (
+        set(paths) != set(MANIFEST["sha256"])
+        or len(paths) != TASK["evaluation"]["num_images"]
+    ):
+        raise ValueError(
+            "Official split must cover every image in the pinned dataset exactly once."
+        )
     return paths
 
 
@@ -101,6 +110,8 @@ def summarize(rows, split):
         for key in ("psnr_db", "ssim", "fit_seconds", "parameters", "peak_memory_mib")
     }
     return {
+        "task_id": TASK["id"],
+        "protocol": TASK["protocol"],
         "split": split,
         "num_images": len(rows),
         "mean": means,
@@ -129,7 +140,7 @@ def main():
     parser.add_argument(
         "--split",
         choices=("all", "dev", "test"),
-        default="all",
+        default=TASK["evaluation"]["official_split"],
         help="Official score on all 16 images, or a subset diagnostic.",
     )
     parser.add_argument("--result-dir", type=Path, default=ROOT / "result")

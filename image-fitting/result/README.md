@@ -1,6 +1,6 @@
 # Reference results
 
-The official score is the mean of 16 per-image PSNR values. Reference scores for automated comparisons are in [task.json](../task.json).
+The official score is the mean of 16 per-image PSNR values. The evaluator reads the stored references from [task.json](../task.json) when invoked with `--compare-baselines`. For a set of valid official runs, the percentage that beat the reference is 100 times the fraction with `baseline_comparison.beats_reference` set to true. Use the same task and reference version across comparisons.
 
 ## FINER
 
@@ -8,6 +8,7 @@ FINER, seed 42 + image ID, 10,000 full-image Adam updates per image. The run use
 
 | Subset | Images | Mean PSNR (dB) | Mean SSIM | Parameters/image | Fit time (s/image) | Total fit time (s) | Peak allocated memory (MiB) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **all (official)** | **16** | **41.8084** | **0.980827** | 198,915 | 191.89 | 3070.23 | 3611.41 |
 | dev | 4 | 42.7190 | 0.980921 | 198,915 | 191.86 | 767.46 | 3611.41 |
 | test | 12 | 41.5048 | 0.980795 | 198,915 | 191.90 | 2302.77 | 3611.41 |
 

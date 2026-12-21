@@ -20,7 +20,7 @@ All three methods fit one network per image with four width-256 hidden layers an
 | --- | --- | ---: |
 | FINER | Variable-periodic hidden activations, `sin(30 × (1 + abs(z)) × z)`. The frequency changes with the affine response `z`. | 198,915 |
 | SIREN | Raw coordinates pass through sine hidden layers, `sin(30 × z)`. The first layer and subsequent layers use different weight initialization scales to keep the periodic signal trainable. | 198,915 |
-| PE-MLP | Concatenate the two coordinates with sine and cosine features at ten frequencies (1 through 512, doubling each time). A ReLU MLP maps the 42 input features to RGB. | 209,155 |
+| PE-MLP | Concatenate the two coordinates with the features sin(2ᵏx) and cos(2ᵏx) for each coordinate, k = 0,…,9. A ReLU MLP maps the 42 input features to RGB. | 209,155 |
 
 The FINER repository supplies the model definitions and method-specific learning rates. This task fixes the data split, seed policy and step budget across methods. [Pinned reference implementation](https://github.com/liuzhen0212/FINER/blob/51a9254e371b1cbfacc408aee7a6d215d6fa0057/models.py) · [Training and scoring commands](baseline/README.md)
 

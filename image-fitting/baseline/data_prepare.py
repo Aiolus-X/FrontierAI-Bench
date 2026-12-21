@@ -11,7 +11,9 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 
 
 def prepare(directory):
-    manifest = json.loads((DATA / "manifest.json").read_text())
+    root = DATA.parent
+    task = json.loads((root / "task.json").read_text())
+    manifest = json.loads((root / task["dataset"]["manifest"]).read_text())
     directory.mkdir(parents=True, exist_ok=True)
     for image_id, expected in manifest["sha256"].items():
         path = directory / f"{image_id}.png"
