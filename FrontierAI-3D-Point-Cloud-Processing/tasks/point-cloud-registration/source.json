@@ -1,0 +1,9 @@
+{
+  "gpu": 2,
+  "gpu_memory_gb": 80,
+  "cpu": 16,
+  "memory_gb": 64,
+  "disk_gb": 60,
+  "timeout_seconds": 108000,
+  "training_epochs": 200
+}
